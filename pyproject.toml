@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "voxmorph"
+description = "Zero-shot any-to-any voice conversion via content/timbre disentanglement (NumPy core, optional PyTorch backend)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Qin Muyan" }]
+keywords = [
+    "voice-conversion",
+    "speech",
+    "timbre",
+    "speaker-embedding",
+    "signal-processing",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = ["numpy>=1.24,<3"]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+torch = ["torch>=2.0"]
+dev = [
+    "ruff==0.6.9",
+    "mypy==1.11.2",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+]
+
+[project.scripts]
+voxmorph = "voxmorph.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/loganbail/voxmorph"
+Issues = "https://github.com/loganbail/voxmorph/issues"
+
+[tool.hatch.version]
+path = "src/voxmorph/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/voxmorph"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
