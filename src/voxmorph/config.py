@@ -54,4 +54,23 @@ class FeatureConfig:
         return min(self.fmax, nyquist)
 
 
-__all__ = ["FeatureConfig"]
+@dataclass(frozen=True)
+class ConversionConfig:
+    """Parameters controlling waveform re-synthesis after feature conversion."""
+
+    griffin_lim_iters: int = 60
+    griffin_lim_momentum: float = 0.99
+    init_phase: str = "zeros"
+    seed: int = 0
+    preserve_energy: bool = True
+
+    def __post_init__(self) -> None:
+        if self.griffin_lim_iters <= 0:
+            raise ConfigError("griffin_lim_iters must be positive")
+        if not 0.0 <= self.griffin_lim_momentum < 1.0:
+            raise ConfigError("griffin_lim_momentum must be in [0, 1)")
+        if self.init_phase not in {"zeros", "random"}:
+            raise ConfigError("init_phase must be 'zeros' or 'random'")
+
+
+__all__ = ["FeatureConfig", "ConversionConfig"]
