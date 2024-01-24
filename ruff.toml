@@ -20,6 +20,10 @@ select = [
 ignore = [
     "N803",  # argument name should be lowercase — we use N_FFT-style DSP names sparingly
     "N806",  # variable in function should be lowercase — allow S, M for spectrogram/matrix
+    # Documentation and comments are written in Chinese; full-width punctuation is intended.
+    "RUF001",  # ambiguous unicode character in string
+    "RUF002",  # ambiguous unicode character in docstring
+    "RUF003",  # ambiguous unicode character in comment
 ]
 
 [lint.per-file-ignores]
