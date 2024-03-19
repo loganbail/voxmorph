@@ -27,7 +27,9 @@ def resample(waveform: Waveform, sr_in: int, sr_out: int) -> Waveform:
     if n_out <= 0:
         return np.zeros(0, dtype=np.float64)
 
-    t_in = np.arange(n_in, dtype=np.float64)
-    t_out = np.linspace(0.0, float(n_in - 1), n_out)
+    # Interpolate on a shared *time* axis (seconds) so the output rate is exact
+    # and no phase drift accumulates across the signal.
+    t_in = np.arange(n_in, dtype=np.float64) / sr_in
+    t_out = np.arange(n_out, dtype=np.float64) / sr_out
     out: Waveform = np.interp(t_out, t_in, x)
     return out
