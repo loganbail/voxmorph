@@ -48,3 +48,50 @@ def stft(
     windowed = frames * w
     spec: ComplexSpectrogram = np.fft.rfft(windowed, n=n_fft, axis=1).astype(np.complex128)
     return spec
+
+
+def istft(
+    spec: ComplexSpectrogram,
+    hop_length: int = 160,
+    win_length: int | None = None,
+    window: str = "hann",
+    center: bool = True,
+    length: int | None = None,
+) -> Waveform:
+    """Invert an STFT via windowed overlap-add.
+
+    With analysis and synthesis both windowed, the overlap-add is normalised by
+    the summed squared window, giving near-exact reconstruction under COLA.
+    """
+    if hop_length <= 0:
+        raise ConfigError("hop_length must be positive")
+    S = np.asarray(spec, dtype=np.complex128)
+    n_frames, n_freqs = S.shape
+    n_fft = 2 * (n_freqs - 1)
+    w = _padded_window(window, win_length or n_fft, n_fft)
+
+    frames = np.fft.irfft(S, n=n_fft, axis=1) * w
+    out_len = n_fft + hop_length * (n_frames - 1)
+    y = np.zeros(out_len, dtype=np.float64)
+    wsum = np.zeros(out_len, dtype=np.float64)
+    w_sq = w * w
+    for i in range(n_frames):
+        start = i * hop_length
+        y[start : start + n_fft] += frames[i]
+        wsum[start : start + n_fft] += w_sq
+
+    nonzero = wsum > 1e-10
+    y[nonzero] /= wsum[nonzero]
+
+    if center:
+        y = y[n_fft // 2 :]
+    if length is not None:
+        if y.shape[0] < length:
+            y = np.pad(y, (0, length - y.shape[0]))
+        else:
+            y = y[:length]
+    elif center:
+        # No target length: also drop the right-hand centre padding.
+        y = y[: max(0, y.shape[0] - n_fft // 2)]
+    out: Waveform = np.asarray(y, dtype=np.float64)
+    return out
