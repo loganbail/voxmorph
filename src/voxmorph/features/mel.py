@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from voxmorph.typing import Waveform
+from voxmorph.config import FeatureConfig
+from voxmorph.typing import FeatureMatrix, Waveform
 
 
 def hz_to_mel(hz: Waveform) -> Waveform:
@@ -22,3 +23,22 @@ def mel_to_hz(mel: Waveform) -> Waveform:
     """Inverse of :func:`hz_to_mel`."""
     out: Waveform = 700.0 * (np.power(10.0, np.asarray(mel, dtype=np.float64) / 2595.0) - 1.0)
     return out
+
+
+def mel_filterbank(config: FeatureConfig) -> FeatureMatrix:
+    """Build a triangular mel filterbank of shape ``(n_mels, n_freqs)``."""
+    n_freqs = config.n_freqs
+    fft_freqs = np.fft.rfftfreq(config.n_fft, d=1.0 / config.sample_rate)
+
+    mel_min = float(hz_to_mel(np.array([config.fmin]))[0])
+    mel_max = float(hz_to_mel(np.array([config.effective_fmax]))[0])
+    mel_points = np.linspace(mel_min, mel_max, config.n_mels + 2)
+    hz_points = mel_to_hz(mel_points)
+
+    fb = np.zeros((config.n_mels, n_freqs), dtype=np.float64)
+    for m in range(1, config.n_mels + 1):
+        left, center, right = hz_points[m - 1], hz_points[m], hz_points[m + 1]
+        rising = (fft_freqs - left) / max(center - left, 1e-12)
+        falling = (right - fft_freqs) / max(right - center, 1e-12)
+        fb[m - 1] = np.maximum(0.0, np.minimum(rising, falling))
+    return fb
