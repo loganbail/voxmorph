@@ -10,6 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 from voxmorph.config import FeatureConfig
+from voxmorph.features.stft import stft
 from voxmorph.typing import FeatureMatrix, Waveform
 
 
@@ -42,3 +43,24 @@ def mel_filterbank(config: FeatureConfig) -> FeatureMatrix:
         falling = (right - fft_freqs) / max(right - center, 1e-12)
         fb[m - 1] = np.maximum(0.0, np.minimum(rising, falling))
     return fb
+
+
+def power_spectrogram(x: Waveform, config: FeatureConfig) -> FeatureMatrix:
+    """Magnitude-squared STFT, shape ``(n_frames, n_freqs)``."""
+    spec = stft(
+        x,
+        n_fft=config.n_fft,
+        hop_length=config.hop_length,
+        win_length=config.win_length,
+        window=config.window,
+    )
+    power: FeatureMatrix = np.abs(spec) ** 2
+    return power
+
+
+def melspectrogram(x: Waveform, config: FeatureConfig) -> FeatureMatrix:
+    """Mel-scaled power spectrogram, shape ``(n_frames, n_mels)``."""
+    power = power_spectrogram(x, config)
+    fb = mel_filterbank(config)
+    mel: FeatureMatrix = power @ fb.T
+    return mel
