@@ -64,3 +64,27 @@ def melspectrogram(x: Waveform, config: FeatureConfig) -> FeatureMatrix:
     fb = mel_filterbank(config)
     mel: FeatureMatrix = power @ fb.T
     return mel
+
+
+def log_mel(mel: FeatureMatrix, floor: float = 1e-10) -> FeatureMatrix:
+    """Natural-log mel with a floor, so it round-trips through :func:`exp_mel`."""
+    out: FeatureMatrix = np.log(np.maximum(mel, floor))
+    return out
+
+
+def exp_mel(log_features: FeatureMatrix) -> FeatureMatrix:
+    """Inverse of :func:`log_mel`."""
+    out: FeatureMatrix = np.exp(log_features)
+    return out
+
+
+def mel_to_linear_magnitude(mel: FeatureMatrix, config: FeatureConfig) -> FeatureMatrix:
+    """Approximate the linear STFT magnitude from a mel-power spectrogram.
+
+    Uses the pseudo-inverse of the filterbank; negative leakage is clipped.
+    """
+    fb = mel_filterbank(config)
+    inv = np.linalg.pinv(fb)
+    linear_power = np.maximum(mel @ inv.T, 0.0)
+    mag: FeatureMatrix = np.sqrt(linear_power)
+    return mag
