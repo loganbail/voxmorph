@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from voxmorph.typing import FeatureMatrix
+from voxmorph.config import FeatureConfig
+from voxmorph.features.mel import log_mel, melspectrogram
+from voxmorph.typing import FeatureMatrix, Waveform
 
 
 def dct_ii(x: FeatureMatrix) -> FeatureMatrix:
@@ -20,4 +22,13 @@ def dct_ii(x: FeatureMatrix) -> FeatureMatrix:
     scale = np.full(n, np.sqrt(2.0 / n))
     scale[0] = np.sqrt(1.0 / n)
     out: FeatureMatrix = (features @ basis.T) * scale
+    return out
+
+
+def mfcc(x: Waveform, config: FeatureConfig, n_mfcc: int | None = None) -> FeatureMatrix:
+    """Mel-frequency cepstral coefficients, shape ``(n_frames, n_mfcc)``."""
+    count = n_mfcc if n_mfcc is not None else config.n_mfcc
+    mel = melspectrogram(x, config)
+    cepstrum = dct_ii(log_mel(mel))
+    out: FeatureMatrix = cepstrum[:, :count]
     return out
