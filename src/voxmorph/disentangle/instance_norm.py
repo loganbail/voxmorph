@@ -40,3 +40,22 @@ def instance_normalize(
     stats = channel_stats(features, eps)
     normalized: FeatureMatrix = (np.asarray(features, dtype=np.float64) - stats.mean) / stats.std
     return normalized, stats
+
+
+def apply_stats(content: FeatureMatrix, stats: ChannelStats) -> FeatureMatrix:
+    """Re-apply a target speaker's channel statistics to a content stream."""
+    out: FeatureMatrix = np.asarray(content, dtype=np.float64) * stats.std + stats.mean
+    return out
+
+
+def adain(source: FeatureMatrix, target: FeatureMatrix, eps: float = 1e-5) -> FeatureMatrix:
+    """Adaptive instance normalization: give ``source`` the timbre of ``target``.
+
+    Equivalent to normalising ``source`` per channel and then scaling/shifting
+    by ``target``'s per-channel statistics.
+    """
+    content, _ = instance_normalize(source, eps)
+    return apply_stats(content, channel_stats(target, eps))
+
+
+__all__ = ["ChannelStats", "channel_stats", "instance_normalize", "apply_stats", "adain"]
