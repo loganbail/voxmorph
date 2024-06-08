@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from voxmorph.config import FeatureConfig
+from voxmorph.disentangle.instance_norm import ChannelStats, channel_stats
 from voxmorph.features.mel import log_mel, melspectrogram
 from voxmorph.typing import SpeakerEmbedding, Waveform
 
@@ -38,6 +39,10 @@ class SpeakerEncoder:
             vector = vector / norm
         out: SpeakerEmbedding = np.asarray(vector, dtype=np.float64)
         return out
+
+    def target_stats(self, waveform: Waveform) -> ChannelStats:
+        """Per-channel log-mel statistics used as the AdaIN conversion target."""
+        return channel_stats(log_mel(melspectrogram(waveform, self.config)))
 
 
 __all__ = ["SpeakerEncoder"]
