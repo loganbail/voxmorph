@@ -54,17 +54,26 @@ class VoiceConverter:
         content, _ = instance_normalize(self._log_magnitude(source))
         return apply_stats(content, self.speaker_stats(target))
 
-    def convert(self, source: Waveform, target: Waveform, length: int | None = None) -> Waveform:
-        """把 ``source`` 的音色替换为 ``target`` 的音色，返回合成波形。"""
+    def convert_with_stats(
+        self,
+        source: Waveform,
+        target_stats: ChannelStats,
+        length: int | None = None,
+    ) -> Waveform:
+        """用预先算好的目标统计量转换 ``source``，便于对多段源语音复用同一目标音色。"""
         source_len = np.asarray(source, dtype=np.float64).reshape(-1).shape[0]
-        converted = self.convert_spectrogram(source, target)
-        magnitude: FeatureMatrix = np.exp(converted)
+        content, _ = instance_normalize(self._log_magnitude(source))
+        magnitude: FeatureMatrix = np.exp(apply_stats(content, target_stats))
         return griffin_lim(
             magnitude,
             self.feature_config,
             self.conversion_config,
             length=length if length is not None else source_len,
         )
+
+    def convert(self, source: Waveform, target: Waveform, length: int | None = None) -> Waveform:
+        """把 ``source`` 的音色替换为 ``target`` 的音色，返回合成波形。"""
+        return self.convert_with_stats(source, self.speaker_stats(target), length=length)
 
 
 __all__ = ["VoiceConverter"]
