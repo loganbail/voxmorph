@@ -10,6 +10,7 @@ from __future__ import annotations
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
+from voxmorph.backends import Backend, resolve_backend
 from voxmorph.exceptions import ConfigError
 from voxmorph.features.window import get_window
 from voxmorph.typing import ComplexSpectrogram, Waveform
@@ -34,10 +35,12 @@ def stft(
     win_length: int | None = None,
     window: str = "hann",
     center: bool = True,
+    backend: str | Backend | None = None,
 ) -> ComplexSpectrogram:
     """Compute the STFT of a 1-D signal, returning ``(n_frames, n_freqs)``."""
     if n_fft <= 0 or hop_length <= 0:
         raise ConfigError("n_fft and hop_length must be positive")
+    be = resolve_backend(backend)
     signal = np.asarray(x, dtype=np.float64).reshape(-1)
     w = _padded_window(window, win_length or n_fft, n_fft)
 
@@ -46,7 +49,7 @@ def stft(
 
     frames = sliding_window_view(signal, n_fft)[::hop_length]
     windowed = frames * w
-    spec: ComplexSpectrogram = np.fft.rfft(windowed, n=n_fft, axis=1).astype(np.complex128)
+    spec: ComplexSpectrogram = be.rfft(windowed, n_fft)
     return spec
 
 
@@ -57,6 +60,7 @@ def istft(
     window: str = "hann",
     center: bool = True,
     length: int | None = None,
+    backend: str | Backend | None = None,
 ) -> Waveform:
     """Invert an STFT via windowed overlap-add.
 
@@ -65,12 +69,13 @@ def istft(
     """
     if hop_length <= 0:
         raise ConfigError("hop_length must be positive")
+    be = resolve_backend(backend)
     S = np.asarray(spec, dtype=np.complex128)
     n_frames, n_freqs = S.shape
     n_fft = 2 * (n_freqs - 1)
     w = _padded_window(window, win_length or n_fft, n_fft)
 
-    frames = np.fft.irfft(S, n=n_fft, axis=1) * w
+    frames = be.irfft(S, n_fft) * w
     out_len = n_fft + hop_length * (n_frames - 1)
     y = np.zeros(out_len, dtype=np.float64)
     wsum = np.zeros(out_len, dtype=np.float64)
@@ -86,10 +91,7 @@ def istft(
     if center:
         y = y[n_fft // 2 :]
     if length is not None:
-        if y.shape[0] < length:
-            y = np.pad(y, (0, length - y.shape[0]))
-        else:
-            y = y[:length]
+        y = np.pad(y, (0, length - y.shape[0])) if y.shape[0] < length else y[:length]
     elif center:
         # No target length: also drop the right-hand centre padding.
         y = y[: max(0, y.shape[0] - n_fft // 2)]
