@@ -20,7 +20,8 @@ def resample(waveform: Waveform, sr_in: int, sr_out: int) -> Waveform:
 
     x = np.asarray(waveform, dtype=np.float64).reshape(-1)
     if sr_in == sr_out or x.shape[0] == 0:
-        return x.copy()
+        unchanged: Waveform = x.copy()
+        return unchanged
 
     n_in = x.shape[0]
     n_out = int(round(n_in * sr_out / sr_in))
