@@ -12,9 +12,13 @@ from voxmorph.exceptions import BackendError
 
 
 def get_backend(name: str = "numpy") -> Backend:
-    """Return a backend by name (currently ``"numpy"``)."""
+    """Return a backend by name (``"numpy"`` or ``"torch"``)."""
     if name == "numpy":
         return NumpyBackend()
+    if name == "torch":
+        from voxmorph.backends.torch_backend import TorchBackend
+
+        return TorchBackend()
     raise BackendError(f"unknown backend: {name!r}")
 
 
