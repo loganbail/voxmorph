@@ -12,9 +12,11 @@ from collections.abc import Sequence
 import numpy as np
 
 from voxmorph import __version__
-from voxmorph.audio.io import read_wav
+from voxmorph.audio.io import read_wav, write_wav
 from voxmorph.audio.resample import resample
-from voxmorph.config import FeatureConfig
+from voxmorph.config import ConversionConfig, FeatureConfig
+from voxmorph.convert import VoiceConverter
+from voxmorph.disentangle.speaker import SpeakerEncoder
 from voxmorph.features.mel import melspectrogram
 from voxmorph.features.mfcc import mfcc
 from voxmorph.typing import Waveform
@@ -36,6 +38,25 @@ def _cmd_features(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_embed(args: argparse.Namespace) -> int:
+    encoder = SpeakerEncoder()
+    embedding = encoder.embed(_load_audio(args.input, encoder.config))
+    np.save(args.output, embedding)
+    print(f"saved speaker embedding dim={embedding.shape[0]} -> {args.output}")
+    return 0
+
+
+def _cmd_convert(args: argparse.Namespace) -> int:
+    config = FeatureConfig()
+    converter = VoiceConverter(config, ConversionConfig(griffin_lim_iters=args.iters))
+    source = _load_audio(args.source, config)
+    target = _load_audio(args.target, config)
+    converted = converter.convert(source, target)
+    write_wav(args.output, converted, config.sample_rate)
+    print(f"converted {args.source} -> {args.output} ({converted.shape[0]} samples)")
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="voxmorph", description="零样本任意到任意语音转换工具包")
     parser.add_argument("--version", action="version", version=f"voxmorph {__version__}")
@@ -46,6 +67,18 @@ def _build_parser() -> argparse.ArgumentParser:
     features.add_argument("--output", required=True, help="输出 .npy 文件")
     features.add_argument("--kind", choices=["mel", "mfcc"], default="mel")
     features.set_defaults(func=_cmd_features)
+
+    embed = subparsers.add_parser("embed", help="计算说话人嵌入并保存为 .npy")
+    embed.add_argument("--input", required=True, help="输入 WAV 文件")
+    embed.add_argument("--output", required=True, help="输出 .npy 文件")
+    embed.set_defaults(func=_cmd_embed)
+
+    convert = subparsers.add_parser("convert", help="把源语音的音色替换为目标说话人")
+    convert.add_argument("--source", required=True, help="源语音 WAV（提供内容）")
+    convert.add_argument("--target", required=True, help="目标语音 WAV（提供音色）")
+    convert.add_argument("--output", required=True, help="输出 WAV 文件")
+    convert.add_argument("--iters", type=int, default=60, help="Griffin-Lim 迭代次数")
+    convert.set_defaults(func=_cmd_convert)
 
     return parser
 
