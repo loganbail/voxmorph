@@ -17,6 +17,12 @@ from voxmorph.audio.resample import resample
 from voxmorph.config import ConversionConfig, FeatureConfig
 from voxmorph.convert import VoiceConverter
 from voxmorph.disentangle.speaker import SpeakerEncoder
+from voxmorph.evaluation.quality import (
+    log_spectral_distance,
+    mel_cepstral_distortion,
+    signal_to_noise_ratio,
+)
+from voxmorph.evaluation.similarity import speaker_similarity
 from voxmorph.features.mel import melspectrogram
 from voxmorph.features.mfcc import mfcc
 from voxmorph.typing import Waveform
@@ -57,6 +63,22 @@ def _cmd_convert(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_evaluate(args: argparse.Namespace) -> int:
+    config = FeatureConfig()
+    reference = _load_audio(args.reference, config)
+    test = _load_audio(args.test, config)
+    metrics: dict[str, float] = {
+        "mcd": mel_cepstral_distortion(reference, test, config),
+        "lsd": log_spectral_distance(reference, test, config),
+        "snr": signal_to_noise_ratio(reference, test),
+        "speaker_similarity": speaker_similarity(reference, test),
+    }
+    selected = metrics if args.metric == "all" else {args.metric: metrics[args.metric]}
+    for name, value in selected.items():
+        print(f"{name}: {value:.4f}")
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="voxmorph", description="零样本任意到任意语音转换工具包")
     parser.add_argument("--version", action="version", version=f"voxmorph {__version__}")
@@ -79,6 +101,16 @@ def _build_parser() -> argparse.ArgumentParser:
     convert.add_argument("--output", required=True, help="输出 WAV 文件")
     convert.add_argument("--iters", type=int, default=60, help="Griffin-Lim 迭代次数")
     convert.set_defaults(func=_cmd_convert)
+
+    evaluate = subparsers.add_parser("evaluate", help="计算转换质量与说话人相似度指标")
+    evaluate.add_argument("--reference", required=True, help="参考 WAV")
+    evaluate.add_argument("--test", required=True, help="待评测 WAV")
+    evaluate.add_argument(
+        "--metric",
+        choices=["all", "mcd", "lsd", "snr", "speaker_similarity"],
+        default="all",
+    )
+    evaluate.set_defaults(func=_cmd_evaluate)
 
     return parser
 
