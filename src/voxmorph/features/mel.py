@@ -12,6 +12,7 @@ import numpy as np
 from voxmorph.config import FeatureConfig
 from voxmorph.features.stft import stft
 from voxmorph.typing import FeatureMatrix, Waveform
+from voxmorph.utils import safe_log
 
 
 def hz_to_mel(hz: Waveform) -> Waveform:
@@ -68,8 +69,7 @@ def melspectrogram(x: Waveform, config: FeatureConfig) -> FeatureMatrix:
 
 def log_mel(mel: FeatureMatrix, floor: float = 1e-10) -> FeatureMatrix:
     """Natural-log mel with a floor, so it round-trips through :func:`exp_mel`."""
-    out: FeatureMatrix = np.log(np.maximum(mel, floor))
-    return out
+    return safe_log(mel, floor)
 
 
 def exp_mel(log_features: FeatureMatrix) -> FeatureMatrix:

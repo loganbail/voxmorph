@@ -28,6 +28,7 @@ from voxmorph.disentangle.instance_norm import (
 from voxmorph.features.griffinlim import griffin_lim
 from voxmorph.features.stft import stft
 from voxmorph.typing import FeatureMatrix, Waveform
+from voxmorph.utils import safe_log
 
 _LOG_EPS = 1e-6
 
@@ -42,8 +43,7 @@ class VoiceConverter:
     def _log_magnitude(self, audio: Waveform) -> FeatureMatrix:
         cfg = self.feature_config
         spec = stft(audio, cfg.n_fft, cfg.hop_length, cfg.win_length, cfg.window)
-        out: FeatureMatrix = np.log(np.abs(spec) + _LOG_EPS)
-        return out
+        return safe_log(np.abs(spec), _LOG_EPS)
 
     def speaker_stats(self, audio: Waveform) -> ChannelStats:
         """目标说话人的每频带对数幅度统计量，可预先计算后复用。"""
