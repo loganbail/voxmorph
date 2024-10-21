@@ -11,7 +11,7 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
 from voxmorph.backends import Backend, resolve_backend
-from voxmorph.exceptions import ConfigError
+from voxmorph.exceptions import ConfigError, ShapeError
 from voxmorph.features.window import get_window
 from voxmorph.typing import ComplexSpectrogram, Waveform
 
@@ -42,10 +42,20 @@ def stft(
         raise ConfigError("n_fft and hop_length must be positive")
     be = resolve_backend(backend)
     signal = np.asarray(x, dtype=np.float64).reshape(-1)
+    if signal.shape[0] == 0:
+        raise ShapeError("cannot take the STFT of an empty signal")
     w = _padded_window(window, win_length or n_fft, n_fft)
 
     if center:
-        signal = np.pad(signal, n_fft // 2, mode="reflect")
+        pad = n_fft // 2
+        # ``reflect`` needs more samples than the pad width; fall back otherwise.
+        if signal.shape[0] > pad:
+            signal = np.pad(signal, pad, mode="reflect")
+        else:
+            signal = np.pad(signal, pad, mode="constant")
+    if signal.shape[0] < n_fft:
+        # Guarantee at least one full frame for very short inputs.
+        signal = np.pad(signal, (0, n_fft - signal.shape[0]))
 
     frames = sliding_window_view(signal, n_fft)[::hop_length]
     windowed = frames * w
