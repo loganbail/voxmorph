@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from voxmorph.typing import FeatureMatrix
+from voxmorph.arrays import FeatureMatrix
 
 
 def safe_log(x: FeatureMatrix, floor: float = 1e-10) -> FeatureMatrix:

@@ -12,6 +12,7 @@ from collections.abc import Sequence
 import numpy as np
 
 from voxmorph import __version__
+from voxmorph.arrays import Waveform
 from voxmorph.audio.io import read_wav, write_wav
 from voxmorph.audio.resample import resample
 from voxmorph.config import ConversionConfig, FeatureConfig
@@ -25,7 +26,6 @@ from voxmorph.evaluation.quality import (
 from voxmorph.evaluation.similarity import speaker_similarity
 from voxmorph.features.mel import melspectrogram
 from voxmorph.features.mfcc import mfcc
-from voxmorph.typing import Waveform
 
 
 def _load_audio(path: str, config: FeatureConfig) -> Waveform:

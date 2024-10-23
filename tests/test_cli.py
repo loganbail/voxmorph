@@ -19,8 +19,17 @@ def test_cli_convert(tmp_path, wav_pair) -> None:
     source, target = wav_pair
     out = tmp_path / "out.wav"
     rc = main(
-        ["convert", "--source", str(source), "--target", str(target),
-         "--output", str(out), "--iters", "15"]
+        [
+            "convert",
+            "--source",
+            str(source),
+            "--target",
+            str(target),
+            "--output",
+            str(out),
+            "--iters",
+            "15",
+        ]
     )
     assert rc == 0
     assert out.exists()

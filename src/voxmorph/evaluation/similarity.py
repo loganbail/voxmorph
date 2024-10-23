@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from voxmorph.arrays import SpeakerEmbedding, Waveform
 from voxmorph.disentangle.speaker import SpeakerEncoder
 from voxmorph.exceptions import ShapeError
-from voxmorph.typing import SpeakerEmbedding, Waveform
 
 
 def cosine_similarity(a: SpeakerEmbedding, b: SpeakerEmbedding, eps: float = 1e-12) -> float:

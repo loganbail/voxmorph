@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from voxmorph.arrays import Waveform
 from voxmorph.exceptions import ConfigError
-from voxmorph.typing import Waveform
 
 
 def resample(waveform: Waveform, sr_in: int, sr_out: int) -> Waveform:

@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import numpy as np
 
+from voxmorph.arrays import FeatureMatrix, Waveform
 from voxmorph.config import FeatureConfig
 from voxmorph.features.mfcc import mfcc
 from voxmorph.features.stft import stft
-from voxmorph.typing import FeatureMatrix, Waveform
 
 # MCD 前置常数：10 / ln(10) * sqrt(2)
 _MCD_SCALE = 10.0 / np.log(10.0) * np.sqrt(2.0)

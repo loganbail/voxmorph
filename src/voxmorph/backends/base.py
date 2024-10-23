@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
-from voxmorph.typing import ComplexSpectrogram, FeatureMatrix
+from voxmorph.arrays import ComplexSpectrogram, FeatureMatrix
 
 
 @runtime_checkable

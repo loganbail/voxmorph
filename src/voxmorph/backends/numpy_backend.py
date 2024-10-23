@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from voxmorph.typing import ComplexSpectrogram, FeatureMatrix
+from voxmorph.arrays import ComplexSpectrogram, FeatureMatrix
 
 
 class NumpyBackend:

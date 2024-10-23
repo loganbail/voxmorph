@@ -12,10 +12,10 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from voxmorph.arrays import SpeakerEmbedding, Waveform
 from voxmorph.config import FeatureConfig
 from voxmorph.disentangle.instance_norm import ChannelStats, channel_stats
 from voxmorph.features.mel import log_mel, melspectrogram
-from voxmorph.typing import SpeakerEmbedding, Waveform
 
 
 @dataclass

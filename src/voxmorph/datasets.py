@@ -18,8 +18,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from voxmorph.arrays import Waveform
 from voxmorph.exceptions import ConfigError
-from voxmorph.typing import Waveform
 
 _TWO_PI = 2.0 * np.pi
 

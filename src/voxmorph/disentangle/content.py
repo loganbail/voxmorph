@@ -9,10 +9,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from voxmorph.arrays import FeatureMatrix, Waveform
 from voxmorph.config import FeatureConfig
 from voxmorph.disentangle.instance_norm import ChannelStats, instance_normalize
 from voxmorph.features.mel import log_mel, melspectrogram
-from voxmorph.typing import FeatureMatrix, Waveform
 
 
 @dataclass

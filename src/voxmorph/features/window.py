@@ -6,8 +6,8 @@ from collections.abc import Callable
 
 import numpy as np
 
+from voxmorph.arrays import Waveform
 from voxmorph.exceptions import ConfigError
-from voxmorph.typing import Waveform
 
 
 def _cosine_window(a0: float, a1: float, length: int, periodic: bool) -> Waveform:

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from voxmorph.typing import FeatureMatrix
+from voxmorph.arrays import FeatureMatrix
 
 
 @dataclass(frozen=True)

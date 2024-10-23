@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from voxmorph.arrays import FeatureMatrix, Waveform
 from voxmorph.config import ConversionConfig, FeatureConfig
 from voxmorph.features.stft import istft, stft
-from voxmorph.typing import FeatureMatrix, Waveform
 
 
 def griffin_lim(

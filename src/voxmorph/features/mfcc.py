@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from voxmorph.arrays import FeatureMatrix, Waveform
 from voxmorph.config import FeatureConfig
 from voxmorph.features.mel import log_mel, melspectrogram
-from voxmorph.typing import FeatureMatrix, Waveform
 
 
 def dct_ii(x: FeatureMatrix) -> FeatureMatrix:

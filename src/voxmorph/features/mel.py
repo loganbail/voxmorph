@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from voxmorph.arrays import FeatureMatrix, Waveform
 from voxmorph.config import FeatureConfig
 from voxmorph.features.stft import stft
-from voxmorph.typing import FeatureMatrix, Waveform
 from voxmorph.utils import safe_log
 
 

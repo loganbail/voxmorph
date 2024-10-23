@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from voxmorph.arrays import ComplexSpectrogram, FeatureMatrix
 from voxmorph.exceptions import BackendError
-from voxmorph.typing import ComplexSpectrogram, FeatureMatrix
 
 try:
     import torch

@@ -11,8 +11,8 @@ from pathlib import Path
 
 import numpy as np
 
+from voxmorph.arrays import Waveform
 from voxmorph.exceptions import AudioIOError
-from voxmorph.typing import Waveform
 
 # Full-scale magnitude for each supported sample width (in bytes).
 _FULL_SCALE: dict[int, float] = {1: 128.0, 2: 32768.0, 4: 2147483648.0}

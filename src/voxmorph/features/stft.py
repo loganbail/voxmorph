@@ -10,10 +10,10 @@ from __future__ import annotations
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
+from voxmorph.arrays import ComplexSpectrogram, Waveform
 from voxmorph.backends import Backend, resolve_backend
 from voxmorph.exceptions import ConfigError, ShapeError
 from voxmorph.features.window import get_window
-from voxmorph.typing import ComplexSpectrogram, Waveform
 
 
 def _padded_window(name: str, win_length: int, n_fft: int) -> Waveform:

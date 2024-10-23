@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from voxmorph.arrays import FeatureMatrix, Waveform
 from voxmorph.config import ConversionConfig, FeatureConfig
 from voxmorph.disentangle.instance_norm import (
     ChannelStats,
@@ -27,7 +28,6 @@ from voxmorph.disentangle.instance_norm import (
 )
 from voxmorph.features.griffinlim import griffin_lim
 from voxmorph.features.stft import stft
-from voxmorph.typing import FeatureMatrix, Waveform
 from voxmorph.utils import safe_log
 
 _LOG_EPS = 1e-6
