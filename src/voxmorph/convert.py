@@ -33,6 +33,18 @@ from voxmorph.utils import safe_log
 _LOG_EPS = 1e-6
 
 
+def _match_rms(signal: Waveform, reference: Waveform, eps: float = 1e-8) -> Waveform:
+    """把 ``signal`` 的均方根能量缩放到与 ``reference`` 一致。"""
+    ref = np.asarray(reference, dtype=np.float64).reshape(-1)
+    sig = np.asarray(signal, dtype=np.float64).reshape(-1)
+    ref_rms = float(np.sqrt(np.mean(ref**2)))
+    sig_rms = float(np.sqrt(np.mean(sig**2)))
+    if sig_rms < eps:
+        return sig
+    scaled: Waveform = sig * (ref_rms / sig_rms)
+    return scaled
+
+
 @dataclass
 class VoiceConverter:
     """零样本语音转换器：把源语音的音色替换为目标说话人的音色。"""
@@ -64,12 +76,15 @@ class VoiceConverter:
         source_len = np.asarray(source, dtype=np.float64).reshape(-1).shape[0]
         content, _ = instance_normalize(self._log_magnitude(source))
         magnitude: FeatureMatrix = np.exp(apply_stats(content, target_stats))
-        return griffin_lim(
+        converted = griffin_lim(
             magnitude,
             self.feature_config,
             self.conversion_config,
             length=length if length is not None else source_len,
         )
+        if self.conversion_config.preserve_energy:
+            converted = _match_rms(converted, source)
+        return converted
 
     def convert(self, source: Waveform, target: Waveform, length: int | None = None) -> Waveform:
         """把 ``source`` 的音色替换为 ``target`` 的音色，返回合成波形。"""

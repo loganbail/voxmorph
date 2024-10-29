@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from voxmorph.convert import VoiceConverter
 from voxmorph.datasets import synth_speaker
@@ -54,3 +55,16 @@ def test_convert_with_precomputed_stats_matches_convert() -> None:
     a = vc.convert(src, tgt)
     b = vc.convert_with_stats(src, vc.speaker_stats(tgt))
     assert np.allclose(a, b)
+
+
+def test_preserve_energy_matches_source_rms() -> None:
+    from voxmorph.config import ConversionConfig
+
+    src = synth_speaker("alice", content_seed=1, duration=0.5)
+    tgt = synth_speaker("bob", content_seed=2, duration=0.5)
+
+    keep = VoiceConverter(conversion_config=ConversionConfig(preserve_energy=True))
+    converted = keep.convert(src, tgt)
+    src_rms = float(np.sqrt(np.mean(src**2)))
+    conv_rms = float(np.sqrt(np.mean(converted**2)))
+    assert conv_rms == pytest.approx(src_rms, rel=1e-6)
