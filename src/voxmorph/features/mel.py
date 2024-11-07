@@ -29,7 +29,6 @@ def mel_to_hz(mel: Waveform) -> Waveform:
 
 def mel_filterbank(config: FeatureConfig) -> FeatureMatrix:
     """Build a triangular mel filterbank of shape ``(n_mels, n_freqs)``."""
-    n_freqs = config.n_freqs
     fft_freqs = np.fft.rfftfreq(config.n_fft, d=1.0 / config.sample_rate)
 
     mel_min = float(hz_to_mel(np.array([config.fmin]))[0])
@@ -37,12 +36,16 @@ def mel_filterbank(config: FeatureConfig) -> FeatureMatrix:
     mel_points = np.linspace(mel_min, mel_max, config.n_mels + 2)
     hz_points = mel_to_hz(mel_points)
 
-    fb = np.zeros((config.n_mels, n_freqs), dtype=np.float64)
-    for m in range(1, config.n_mels + 1):
-        left, center, right = hz_points[m - 1], hz_points[m], hz_points[m + 1]
-        rising = (fft_freqs - left) / max(center - left, 1e-12)
-        falling = (right - fft_freqs) / max(right - center, 1e-12)
-        fb[m - 1] = np.maximum(0.0, np.minimum(rising, falling))
+    # Vectorised triangular filters: broadcast the (n_mels, 1) band edges against
+    # the (n_freqs,) FFT frequencies instead of looping over mel bands.
+    lower = hz_points[:-2].reshape(-1, 1)
+    center = hz_points[1:-1].reshape(-1, 1)
+    upper = hz_points[2:].reshape(-1, 1)
+    freqs = fft_freqs.reshape(1, -1)
+
+    rising = (freqs - lower) / np.maximum(center - lower, 1e-12)
+    falling = (upper - freqs) / np.maximum(upper - center, 1e-12)
+    fb: FeatureMatrix = np.maximum(0.0, np.minimum(rising, falling))
     return fb
 
 
