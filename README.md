@@ -1,5 +1,10 @@
 # voxmorph
 
+[![CI](https://github.com/loganbail/voxmorph/actions/workflows/ci.yml/badge.svg)](https://github.com/loganbail/voxmorph/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Ruff](https://img.shields.io/badge/lint-ruff-261230.svg)](https://github.com/astral-sh/ruff)
+
 **任意到任意（any-to-any）零样本语音转换工具包。**
 
 voxmorph 把一段语音拆解为“语言内容”和“说话人音色”两部分，转换时保留源语音的
