@@ -40,8 +40,8 @@ def mel_cepstral_distortion(
 
 def signal_to_noise_ratio(reference: Waveform, test: Waveform, eps: float = 1e-12) -> float:
     """时域信噪比（dB），把 ``reference - test`` 视为噪声。"""
-    ref = np.asarray(reference, dtype=np.float64).reshape(-1)
-    tst = np.asarray(test, dtype=np.float64).reshape(-1)
+    ref: Waveform = np.asarray(reference, dtype=np.float64).reshape(-1)
+    tst: Waveform = np.asarray(test, dtype=np.float64).reshape(-1)
     n = min(ref.shape[0], tst.shape[0])
     ref, tst = ref[:n], tst[:n]
     signal_power = float(np.sum(ref**2))

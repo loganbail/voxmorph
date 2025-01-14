@@ -146,7 +146,7 @@ def synth_voice(
     bandwidths = np.array([80.0, 90.0, 120.0]) * timbre.formant_scale
     nyquist = sample_rate / 2.0
 
-    sig = np.zeros(n, dtype=np.float64)
+    sig: Waveform = np.zeros(n, dtype=np.float64)
     for k in range(1, n_harmonics + 1):
         fk = k * inst_f0
         src_amp = (1.0 / k) ** timbre.brightness

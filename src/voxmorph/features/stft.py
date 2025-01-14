@@ -41,7 +41,7 @@ def stft(
     if n_fft <= 0 or hop_length <= 0:
         raise ConfigError("n_fft and hop_length must be positive")
     be = resolve_backend(backend)
-    signal = np.asarray(x, dtype=np.float64).reshape(-1)
+    signal: Waveform = np.asarray(x, dtype=np.float64).reshape(-1)
     if signal.shape[0] == 0:
         raise ShapeError("cannot take the STFT of an empty signal")
     w = _padded_window(window, win_length or n_fft, n_fft)
@@ -87,7 +87,7 @@ def istft(
 
     frames = be.irfft(S, n_fft) * w
     out_len = n_fft + hop_length * (n_frames - 1)
-    y = np.zeros(out_len, dtype=np.float64)
+    y: Waveform = np.zeros(out_len, dtype=np.float64)
     wsum = np.zeros(out_len, dtype=np.float64)
     w_sq = w * w
     for i in range(n_frames):
