@@ -37,6 +37,9 @@ dev = [
     "mypy==1.11.2",
     "pytest>=8.0",
     "pytest-cov>=5.0",
+    # Pin NumPy for reproducible type-checking across the CI matrix: newer
+    # NumPy ships stricter/newer-syntax stubs that differ between interpreters.
+    "numpy==2.2.6",
 ]
 
 [project.scripts]
